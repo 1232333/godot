@@ -353,7 +353,7 @@ JNIEXPORT jboolean JNICALL Java_org_godotengine_godot_GodotLib_step(JNIEnv *env,
 		// The logo is shown in the next frame otherwise we run into rendering issues.
 		if (Main::setup2(false) != OK) {
 			ERR_PRINT("Unable to complete engine setup!");
-			OS::get_singleton()->alert("Unable to complete engine setup!");
+			OS::get_singleton()->alert("引擎初始化失败!\nUnable to complete engine setup!");
 			_terminate(env, false);
 			return false;
 		}
@@ -384,7 +384,7 @@ JNIEXPORT jboolean JNICALL Java_org_godotengine_godot_GodotLib_step(JNIEnv *env,
 	if (step.get() == STEP_STARTED) {
 		if (Main::start() != EXIT_SUCCESS) {
 			ERR_PRINT("Unable to start engine!");
-			OS::get_singleton()->alert("Unable to start engine!");
+			OS::get_singleton()->alert("引擎启动失败!\nUnable to start engine!");
 			_terminate(env, false);
 			return false;
 		}
