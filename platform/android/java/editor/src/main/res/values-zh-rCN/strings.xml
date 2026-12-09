@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="godot_game_activity_name">Godot 运行窗口</string>
+	<string name="denied_storage_permission_error_msg">缺少存储访问权限！</string>
+	<string name="denied_install_packages_permission_error_msg">缺少安装应用权限！</string>
+	<string name="game_menu_input_event_joypad_motion_label">输入</string>
+	<string name="game_menu_nodes_2d_button_label">2D</string>
+	<string name="game_menu_node_3d_button_label">3D</string>
+	<string name="menu_reset_2d_camera_label">重置 2D 相机</string>
+	<string name="menu_reset_3d_camera_label">重置 3D 相机</string>
+	<string name="menu_manipulate_in_game_label">在游戏中操控</string>
+	<string name="menu_manipulate_from_editors_label">在编辑器中操控</string>
+	<string name="menu_embed_game_on_play_label">运行时嵌入游戏</string>
+	<string name="menu_camera_label">相机选项</string>
+	<string name="menu_camera_override_label">覆盖相机</string>
+	<string name="embedded_game_not_running_message">点击运行以启动游戏。</string>
+	<string name="running_game_not_embedded_message">游戏未嵌入运行。</string>
+	<string name="menu_keep_embed_game_on_top_label">使用画中画保持置顶</string>
+	<string name="dont_show_again_message">不再显示</string>
+	<string name="show_game_resume_hint">点击“游戏”以继续</string>
+	<string name="restart_embed_game_hint">重启游戏以嵌入</string>
+	<string name="restart_non_embedded_game_hint">重启游戏以关闭嵌入</string>
+	<string name="lock_aspect_ratio_btn_text">锁定长宽比（%1$d x %2$d）</string>
+	<string name="don_t_select_locked_nodes">不要选择锁定节点</string>
+	<string name="select_group_over_children">优先选择分组</string>
+	<string name="show_selection_visibility">显示选中项可见性</string>
+</resources>

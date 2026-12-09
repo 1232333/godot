@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="text_error_title">错误！</string>
+	<string name="error_engine_setup_message">无法初始化 Godot 引擎！正在中止……</string>
+	<string name="error_missing_vulkan_requirements_message">警告：此设备不满足 Vulkan 支持的要求</string>
+	<string name="dialog_ok">确定</string>
+	<string name="dialog_cancel">取消</string>
+	<string name="dialog_download">下载</string>
+	<string name="gabe_connection_error_message">无法连接到 Godot Android 构建环境（GABE），请确认它已安装在你的设备上。</string>
+	<string name="gabe_connection_error_title">连接失败！</string>
+</resources>
