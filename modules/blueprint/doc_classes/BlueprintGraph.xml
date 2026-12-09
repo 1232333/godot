@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="BlueprintGraph" inherits="Resource" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../../doc/class.xsd">
+	<brief_description>
+		A Blueprint-style node graph that compiles to GDScript.
+	</brief_description>
+	<description>
+		A graph of event, flow, data and action nodes connected by execution wires and data wires. [method generate_gdscript] turns it into GDScript source, so the graph runs on every platform Godot supports.
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_node">
+			<return type="int" />
+			<param index="0" name="type" type="String" />
+			<param index="1" name="position" type="Vector2" default="Vector2(0, 0)" />
+			<description>
+				Adds a node of the given type and returns its id, or [code]-1[/code] if the type is unknown.
+			</description>
+		</method>
+		<method name="connect_data">
+			<return type="int" enum="Error" />
+			<param index="0" name="from" type="int" />
+			<param index="1" name="from_port" type="int" />
+			<param index="2" name="to" type="int" />
+			<param index="3" name="to_port" type="int" />
+			<description>
+				Connects a data output to a data input. An input accepts only one wire; a new wire replaces the old one.
+			</description>
+		</method>
+		<method name="connect_exec">
+			<return type="int" enum="Error" />
+			<param index="0" name="from" type="int" />
+			<param index="1" name="from_port" type="int" />
+			<param index="2" name="to" type="int" />
+			<description>
+				Connects an execution output to a node. An execution output feeds one node; a new wire replaces the old one.
+			</description>
+		</method>
+		<method name="generate_gdscript" qualifiers="const">
+			<return type="String" />
+			<description>
+				Compiles the graph to GDScript source.
+			</description>
+		</method>
+	</methods>
+	<members>
+		<member name="base_type" type="String" setter="set_base_type" getter="get_base_type" default="&quot;Node&quot;">
+			The class the generated script extends.
+		</member>
+		<member name="variables" type="Dictionary" setter="set_variables" getter="get_variables" default="{}">
+			Script variables: name mapped to a default value expression.
+		</member>
+	</members>
+</class>
