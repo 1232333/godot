@@ -1352,6 +1352,29 @@ void FileSystemDock::_update_file_list(bool p_keep_selection, const Vector<Strin
 			files->set_item_custom_fg_color(item_index, get_theme_color(SNAME("accent_color"), EditorStringName(Editor)));
 		}
 
+		// Content-browser style tile tint, so asset kinds can be told apart at a glance.
+		if (use_thumbnails) {
+			Color tile_color;
+			bool has_tile_color = true;
+			if (ClassDB::is_parent_class(finfo->type, "Texture2D")) {
+				tile_color = Color(0.25, 0.65, 0.95);
+			} else if (ClassDB::is_parent_class(finfo->type, "PackedScene")) {
+				tile_color = Color(0.35, 0.8, 0.45);
+			} else if (ClassDB::is_parent_class(finfo->type, "Script")) {
+				tile_color = Color(0.95, 0.45, 0.4);
+			} else if (ClassDB::is_parent_class(finfo->type, "AudioStream")) {
+				tile_color = Color(0.95, 0.75, 0.3);
+			} else if (ClassDB::is_parent_class(finfo->type, "Material") || ClassDB::is_parent_class(finfo->type, "Shader")) {
+				tile_color = Color(0.75, 0.5, 0.95);
+			} else {
+				has_tile_color = false;
+			}
+			if (has_tile_color) {
+				tile_color.a = 0.22;
+				files->set_item_custom_bg_color(item_index, tile_color);
+			}
+		}
+
 		// Generate the preview.
 		if (!finfo->import_broken) {
 			EditorResourcePreview::get_singleton()->queue_resource_preview(fpath, callable_mp(this, &FileSystemDock::_file_list_thumbnail_done).bind(item_index, fname));
