@@ -53,6 +53,7 @@ class EditorDirDialog;
 class HBoxContainer;
 class LineEdit;
 class ProgressBar;
+class ScrollContainer;
 class SceneCreateDialog;
 class ShaderCreateDialog;
 class Timer;
@@ -186,6 +187,22 @@ private:
 	Vector<String> uncollapsed_paths_before_search;
 
 	HBoxContainer *path_hb = nullptr;
+
+	// Clickable path (content-browser style breadcrumb) shown below the main toolbar.
+	ScrollContainer *breadcrumb_scroll = nullptr;
+	HBoxContainer *breadcrumb_hb = nullptr;
+
+	// Filters the file list by resource category. Folders are always shown.
+	enum TypeFilter {
+		TYPE_FILTER_ALL,
+		TYPE_FILTER_IMAGES,
+		TYPE_FILTER_SCENES,
+		TYPE_FILTER_SCRIPTS,
+		TYPE_FILTER_AUDIO,
+		TYPE_FILTER_MATERIALS,
+	};
+	MenuButton *type_filter_button = nullptr;
+	TypeFilter type_filter = TYPE_FILTER_ALL;
 
 	FileListDisplayMode file_list_display_mode;
 	DisplayMode display_mode;
@@ -375,6 +392,9 @@ private:
 	void _search(EditorFileSystemDirectory *p_path, List<FileInfo> *matches, int p_max_items);
 
 	void _set_current_path_line_edit_text(const String &p_path);
+	void _update_breadcrumb();
+	void _type_filter_popup(int p_id);
+	bool _matches_type_filter(const StringName &p_type) const;
 
 	Variant get_drag_data_fw(const Point2 &p_point, Control *p_from);
 	bool can_drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) const;

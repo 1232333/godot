@@ -73,6 +73,7 @@
 #include "scene/gui/label.h"
 #include "scene/gui/line_edit.h"
 #include "scene/gui/progress_bar.h"
+#include "scene/gui/scroll_container.h"
 #include "scene/gui/slider.h"
 #include "scene/main/timer.h"
 #include "scene/resources/packed_scene.h"
@@ -789,6 +790,86 @@ void FileSystemDock::_set_current_path_line_edit_text(const String &p_path) {
 	} else {
 		current_path_line_edit->set_text(current_path);
 	}
+	_update_breadcrumb();
+}
+
+void FileSystemDock::_update_breadcrumb() {
+	if (!breadcrumb_hb) {
+		return; // Called from the constructor before the breadcrumb exists.
+	}
+
+	for (int i = breadcrumb_hb->get_child_count() - 1; i >= 0; i--) {
+		Node *old = breadcrumb_hb->get_child(i);
+		breadcrumb_hb->remove_child(old);
+		old->queue_free();
+	}
+
+	auto add_crumb = [&](const String &p_label, const String &p_target) {
+		Button *crumb = memnew(Button);
+		crumb->set_theme_type_variation(SceneStringName(FlatButton));
+		crumb->set_auto_translate_mode(AUTO_TRANSLATE_MODE_DISABLED); // Folder names are not translatable.
+		crumb->set_text(p_label);
+		crumb->set_tooltip_text(p_target);
+		crumb->set_focus_mode(FOCUS_ACCESSIBILITY);
+		crumb->connect(SceneStringName(pressed), callable_mp(this, &FileSystemDock::_navigate_to_path).bind(p_target, false, false));
+		breadcrumb_hb->add_child(crumb);
+	};
+
+	if (current_path == "Favorites") {
+		add_crumb(TTR("Favorites"), "Favorites");
+		return;
+	}
+
+	String path = current_path;
+	if (!path.begins_with("res://")) {
+		path = "res://" + path;
+	}
+	const bool ends_with_folder = path.ends_with("/");
+
+	add_crumb("res://", "res://");
+	const Vector<String> parts = path.trim_prefix("res://").split("/", false);
+	String accumulated = "res://";
+	for (int i = 0; i < parts.size(); i++) {
+		Label *separator = memnew(Label);
+		separator->set_auto_translate_mode(AUTO_TRANSLATE_MODE_DISABLED);
+		separator->set_text(">");
+		separator->set_theme_type_variation("HeaderSmall");
+		breadcrumb_hb->add_child(separator);
+
+		accumulated = accumulated.path_join(parts[i]);
+		const bool is_last = i == parts.size() - 1;
+		add_crumb(parts[i], (is_last && !ends_with_folder) ? accumulated : accumulated + "/");
+	}
+}
+
+void FileSystemDock::_type_filter_popup(int p_id) {
+	type_filter = (TypeFilter)p_id;
+
+	PopupMenu *popup = type_filter_button->get_popup();
+	for (int i = 0; i < popup->get_item_count(); i++) {
+		popup->set_item_checked(i, popup->get_item_id(i) == p_id);
+	}
+	type_filter_button->set_text(popup->get_item_text(popup->get_item_index(p_id)));
+
+	_update_file_list(true);
+}
+
+bool FileSystemDock::_matches_type_filter(const StringName &p_type) const {
+	switch (type_filter) {
+		case TYPE_FILTER_IMAGES:
+			return ClassDB::is_parent_class(p_type, SNAME("Texture2D"));
+		case TYPE_FILTER_SCENES:
+			return ClassDB::is_parent_class(p_type, SNAME("PackedScene"));
+		case TYPE_FILTER_SCRIPTS:
+			return ClassDB::is_parent_class(p_type, SNAME("Script"));
+		case TYPE_FILTER_AUDIO:
+			return ClassDB::is_parent_class(p_type, SNAME("AudioStream"));
+		case TYPE_FILTER_MATERIALS:
+			return ClassDB::is_parent_class(p_type, SNAME("Material")) || ClassDB::is_parent_class(p_type, SNAME("Shader"));
+		case TYPE_FILTER_ALL:
+		default:
+			return true;
+	}
 }
 
 void FileSystemDock::_navigate_to_path(const String &p_path, bool p_select_in_favorites, bool p_grab_focus) {
@@ -1220,6 +1301,18 @@ void FileSystemDock::_update_file_list(bool p_keep_selection, const Vector<Strin
 
 	// Sort the file list if needed.
 	sort_file_info_list(file_list, file_sort);
+
+	// Apply the resource type filter (folders are not affected).
+	if (type_filter != TYPE_FILTER_ALL) {
+		List<FileInfo>::Element *filter_it = file_list.front();
+		while (filter_it) {
+			List<FileInfo>::Element *filter_next = filter_it->next();
+			if (!_matches_type_filter(filter_it->get().type)) {
+				filter_it->erase();
+			}
+			filter_it = filter_next;
+		}
+	}
 
 	// Fills the ItemList control node from the FileInfos.
 	for (FileInfo &E : file_list) {
@@ -4627,6 +4720,16 @@ FileSystemDock::FileSystemDock() {
 	button_toggle_display_mode->set_theme_type_variation("FlatMenuButton");
 	toolbar_hbc->add_child(button_toggle_display_mode);
 
+	breadcrumb_scroll = memnew(ScrollContainer);
+	breadcrumb_scroll->set_horizontal_scroll_mode(ScrollContainer::SCROLL_MODE_AUTO);
+	breadcrumb_scroll->set_vertical_scroll_mode(ScrollContainer::SCROLL_MODE_DISABLED);
+	top_vbc->add_child(breadcrumb_scroll);
+
+	breadcrumb_hb = memnew(HBoxContainer);
+	breadcrumb_hb->add_theme_constant_override("separation", 0);
+	breadcrumb_scroll->add_child(breadcrumb_hb);
+	_update_breadcrumb();
+
 	toolbar2_hbc = memnew(HBoxContainer);
 	top_vbc->add_child(toolbar2_hbc);
 
@@ -4696,6 +4799,25 @@ FileSystemDock::FileSystemDock() {
 	file_list_search_box->set_clear_button_enabled(true);
 	file_list_search_box->connect(SceneStringName(text_changed), callable_mp(this, &FileSystemDock::_search_changed).bind(file_list_search_box));
 	path_hb->add_child(file_list_search_box);
+
+	type_filter_button = memnew(MenuButton);
+	type_filter_button->set_flat(false);
+	type_filter_button->set_theme_type_variation("FlatMenuButton");
+	type_filter_button->set_text(TTRC("All Types"));
+	type_filter_button->set_tooltip_text(TTRC("Filter by Type"));
+	type_filter_button->set_accessibility_name(TTRC("Filter by Type"));
+	{
+		PopupMenu *type_popup = type_filter_button->get_popup();
+		type_popup->connect(SceneStringName(id_pressed), callable_mp(this, &FileSystemDock::_type_filter_popup));
+		type_popup->add_radio_check_item(TTRC("All Types"), TYPE_FILTER_ALL);
+		type_popup->add_radio_check_item(TTRC("Images"), TYPE_FILTER_IMAGES);
+		type_popup->add_radio_check_item(TTRC("Scenes"), TYPE_FILTER_SCENES);
+		type_popup->add_radio_check_item(TTRC("Scripts"), TYPE_FILTER_SCRIPTS);
+		type_popup->add_radio_check_item(TTRC("Audio"), TYPE_FILTER_AUDIO);
+		type_popup->add_radio_check_item(TTRC("Materials & Shaders"), TYPE_FILTER_MATERIALS);
+		type_popup->set_item_checked(0, true);
+	}
+	path_hb->add_child(type_filter_button);
 
 	file_list_button_sort = _create_file_menu_button();
 	path_hb->add_child(file_list_button_sort);

@@ -22853,3 +22853,15 @@ msgstr ""
 "正在尝试将模型空间的顶点位置 VERTEX 赋值给裁剪空间的顶点位置 POSITION。4.3 版"
 "本修改了裁剪空间的定义，因此如果这段代码是在 4.3 之前编写的，就会无法继续工"
 "作。请考虑直接指定裁剪空间的 Z 分量，即使用 `vec4(VERTEX.xy, 1.0, 1.0)`。"
+
+msgid "All Types"
+msgstr "全部类型"
+
+msgid "Images"
+msgstr "图片"
+
+msgid "Scenes"
+msgstr "场景"
+
+msgid "Materials & Shaders"
+msgstr "材质与着色器"
