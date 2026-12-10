@@ -6,6 +6,9 @@ on:
     branches: [cn-mobile-editor]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 env:
   SCONS_FLAGS: >-
     module_text_server_fb_enabled=yes
@@ -74,3 +77,13 @@ jobs:
         with:
           name: godot-cn-editor-android
           path: bin/android_editor_builds/*
+
+      - name: Publish APK to GitHub Releases (no zip)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="cn-editor-${{ github.run_number }}"
+          gh release create "$TAG" bin/android_editor_builds/*.apk \
+            --title "CN Android Editor #${{ github.run_number }}" \
+            --notes "Debug-signed arm64 editor APK. Commit ${{ github.sha }}" \
+            --target "${{ github.sha }}"
