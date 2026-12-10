@@ -22865,3 +22865,18 @@ msgstr "场景"
 
 msgid "Materials & Shaders"
 msgstr "材质与着色器"
+
+msgid "Compile All ZhScript Files"
+msgstr "编译全部中文脚本"
+
+msgid "ZhScript: could not read %s."
+msgstr "中文脚本：无法读取 %s。"
+
+msgid "ZhScript: could not write %s."
+msgstr "中文脚本：无法写入 %s。"
+
+msgid "ZhScript: %s exists and was not generated from a .zs file. Rename one of them."
+msgstr "中文脚本：%s 已存在，且不是由 .zs 文件生成的。请重命名其中一个。"
+
+msgid "ZhScript: compiled %d of %d files."
+msgstr "中文脚本：已编译 %d / %d 个文件。"
