@@ -1,0 +1,76 @@
+name: 📱 CN Android Editor
+# Builds the Chinese mobile editor (APK) on GitHub's runners, since it can't be
+# built on a phone. Trigger: push to cn-mobile-editor, or "Run workflow" by hand.
+on:
+  push:
+    branches: [cn-mobile-editor]
+  workflow_dispatch:
+
+env:
+  SCONS_FLAGS: >-
+    module_text_server_fb_enabled=yes
+    production=yes
+
+jobs:
+  zhscript-test:
+    name: ZhScript transpiler test
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build and run host test
+        run: |
+          g++ -std=c++17 -I modules/zhscript \
+            modules/zhscript/tests/zhscript_host_test.cpp \
+            modules/zhscript/zhscript_transpiler.cpp -o zs_test
+          ./zs_test
+
+  android-editor:
+    name: Android editor (arm64)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: ./.github/actions/godot-cache-restore
+        with:
+          cache-name: cn-android-editor
+        continue-on-error: true
+
+      - uses: ./.github/actions/godot-deps
+
+      - name: Download AccessKit
+        id: accesskit
+        shell: sh
+        run: |
+          if python ./misc/scripts/install_accesskit.py; then echo "v=yes" >> "$GITHUB_OUTPUT"; else echo "v=no" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Compile engine (arm64)
+        uses: ./.github/actions/godot-build
+        with:
+          scons-flags: ${{ env.SCONS_FLAGS }} arch=arm64 swappy=no accesskit=${{ steps.accesskit.outputs.v }}
+          platform: android
+          target: editor
+
+      - uses: ./.github/actions/godot-cache-save
+        with:
+          cache-name: cn-android-editor
+        continue-on-error: true
+
+      - name: Package editor APK
+        run: |
+          cd platform/android/java
+          ./gradlew generateGodotEditor
+          cd ../../..
+          ls -l bin/android_editor_builds/
+
+      - uses: ./.github/actions/upload-artifact
+        with:
+          name: godot-cn-editor-android
+          path: bin/android_editor_builds/*
