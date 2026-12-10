@@ -3241,8 +3241,16 @@ Variant FileSystemDock::get_drag_data_fw(const Point2 &p_point, Control *p_from)
 	} else if (p_from == files) {
 		// Don't allow dragging from empty space in the file list.
 		int item = files->get_item_at_position(p_point, true);
-		if (item == -1 || !files->is_selected(item)) {
+		if (item == -1) {
 			return Variant();
+		}
+		if (!files->is_selected(item)) {
+			// With a finger the press may not have selected the item yet. Carry just
+			// this item along instead of requiring a long press to select it first.
+			if (!DisplayServer::get_singleton()->is_touchscreen_available()) {
+				return Variant();
+			}
+			files->select(item, true);
 		}
 		for (int i = 0; i < files->get_item_count(); i++) {
 			if (files->is_selected(i)) {

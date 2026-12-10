@@ -5301,6 +5301,13 @@ void Tree::_notification(int p_what) {
 
 		case NOTIFICATION_DRAG_BEGIN: {
 			single_select_defer = nullptr;
+			// A drag-and-drop took over the touch gesture: stop panning the list,
+			// otherwise the rows slide under the finger while the item is carried away.
+			if (drag_touching) {
+				drag_touching = false;
+				drag_touching_deaccel = false;
+				drag_speed = 0;
+			}
 			if (theme_cache.scroll_speed > 0) {
 				const Dictionary drag_data = get_viewport()->gui_get_drag_data();
 				// Enable scrolling, unless dragging a tab.
