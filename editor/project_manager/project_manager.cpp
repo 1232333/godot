@@ -189,11 +189,17 @@ void ProjectManager::_build_icon_type_cache(Ref<Theme> p_theme) {
 void ProjectManager::_update_compact_mode(bool p_reset_threshold) {
 	if (p_reset_threshold) {
 		project_list_sidebar->show();
+		if (compact_action_bar) {
+			compact_action_bar->hide(); // Must not count towards the width threshold.
+		}
 		compact_mode_threshold = root_container->get_combined_minimum_size().width;
 	}
 
 	bool compact_mode = get_size().width < compact_mode_threshold;
 	project_list_sidebar->set_visible(!compact_mode);
+	if (compact_action_bar) {
+		compact_action_bar->set_visible(compact_mode);
+	}
 }
 
 void ProjectManager::_update_size_limits() {
@@ -913,6 +919,12 @@ void ProjectManager::_update_project_buttons() {
 	duplicate_btn->set_disabled(empty_selection || is_missing_project_selected);
 	manage_tags_btn->set_disabled(empty_selection || is_missing_project_selected || selected_projects.size() > 1);
 	run_btn->set_disabled(empty_selection || is_missing_project_selected);
+
+	if (compact_action_bar) {
+		compact_open_btn->set_disabled(empty_selection || is_missing_project_selected);
+		compact_run_btn->set_disabled(empty_selection || is_missing_project_selected);
+		compact_remove_btn->set_disabled(empty_selection);
+	}
 
 	erase_missing_btn->set_disabled(!project_list->is_any_project_missing());
 }
@@ -1659,6 +1671,8 @@ ProjectManager::ProjectManager() {
 		_add_main_view(MAIN_VIEW_PROJECTS, TTRC("Projects"), Ref<Texture2D>(), local_projects_vb);
 
 		// Project list's top bar.
+		const bool is_touch_ui = DisplayServer::get_singleton()->is_touchscreen_available();
+		HBoxContainer *search_row = nullptr;
 		{
 			HBoxContainer *hb = memnew(HBoxContainer);
 			hb->set_h_size_flags(Control::SIZE_EXPAND_FILL);
@@ -1680,6 +1694,9 @@ ProjectManager::ProjectManager() {
 			scan_btn->set_text(TTRC("Scan"));
 			scan_btn->set_shortcut(ED_SHORTCUT("project_manager/scan_projects", TTRC("Scan Projects"), KeyModifierMask::CMD_OR_CTRL | Key::S));
 			scan_btn->connect(SceneStringName(pressed), callable_mp(this, &ProjectManager::_scan_projects));
+			if (is_touch_ui) {
+				scan_btn->hide(); // Scanning arbitrary folders is of little use on a phone.
+			}
 			hb->add_child(scan_btn);
 
 			loading_label = memnew(Label(TTRC("Loading, please wait...")));
@@ -1696,10 +1713,20 @@ ProjectManager::ProjectManager() {
 			search_box->connect(SceneStringName(text_changed), callable_mp(this, &ProjectManager::_on_search_term_changed));
 			search_box->connect(SceneStringName(text_submitted), callable_mp(this, &ProjectManager::_on_search_term_submitted));
 			search_box->set_h_size_flags(Control::SIZE_EXPAND_FILL);
-			hb->add_child(search_box);
+			if (is_touch_ui) {
+				// Phone layout: the search box gets its own full-width row below the buttons.
+				search_row = memnew(HBoxContainer);
+				search_row->set_h_size_flags(Control::SIZE_EXPAND_FILL);
+				search_row->add_child(search_box);
+			} else {
+				hb->add_child(search_box);
+			}
 
 			sort_label = memnew(Label);
 			sort_label->set_text(TTRC("Sort:"));
+			if (is_touch_ui) {
+				sort_label->hide();
+			}
 			hb->add_child(sort_label);
 
 			filter_option = memnew(OptionButton);
@@ -1715,6 +1742,10 @@ ProjectManager::ProjectManager() {
 			filter_option->add_item(TTRC("Name"));
 			filter_option->add_item(TTRC("Path"));
 			filter_option->add_item(TTRC("Tags"));
+		}
+
+		if (search_row) {
+			local_projects_vb->add_child(search_row);
 		}
 
 		// Project list and its sidebar.
@@ -1865,6 +1896,38 @@ ProjectManager::ProjectManager() {
 			donate_btn->set_text(TTRC("Donate"));
 			donate_btn->connect(SceneStringName(pressed), callable_mp(this, &ProjectManager::_open_donate_page));
 			project_list_sidebar->add_child(donate_btn);
+			if (is_touch_ui) {
+				donate_btn->hide();
+			}
+
+			// Phone layout: the sidebar is hidden on narrow screens, so the main actions live in a bottom bar.
+			compact_action_bar = memnew(HBoxContainer);
+			compact_action_bar->add_theme_constant_override("separation", 12 * EDSCALE);
+			compact_action_bar->hide();
+			local_projects_vb->add_child(compact_action_bar);
+
+			compact_open_btn = memnew(Button);
+			compact_open_btn->set_text(TTRC("Edit"));
+			compact_open_btn->set_h_size_flags(Control::SIZE_EXPAND_FILL);
+			compact_open_btn->set_stretch_ratio(2.0);
+			compact_open_btn->set_custom_minimum_size(Size2(0, 52) * EDSCALE);
+			compact_open_btn->set_theme_type_variation("PanelBackgroundButton");
+			compact_open_btn->connect(SceneStringName(pressed), callable_mp(this, &ProjectManager::_open_selected_projects_check_recovery_mode));
+			compact_action_bar->add_child(compact_open_btn);
+
+			compact_run_btn = memnew(Button);
+			compact_run_btn->set_text(TTRC("Run"));
+			compact_run_btn->set_h_size_flags(Control::SIZE_EXPAND_FILL);
+			compact_run_btn->set_custom_minimum_size(Size2(0, 52) * EDSCALE);
+			compact_run_btn->connect(SceneStringName(pressed), callable_mp(this, &ProjectManager::_run_project));
+			compact_action_bar->add_child(compact_run_btn);
+
+			compact_remove_btn = memnew(Button);
+			compact_remove_btn->set_text(TTRC("Remove"));
+			compact_remove_btn->set_h_size_flags(Control::SIZE_EXPAND_FILL);
+			compact_remove_btn->set_custom_minimum_size(Size2(0, 52) * EDSCALE);
+			compact_remove_btn->connect(SceneStringName(pressed), callable_mp(this, &ProjectManager::_erase_project));
+			compact_action_bar->add_child(compact_remove_btn);
 		}
 	}
 

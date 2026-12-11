@@ -1370,7 +1370,7 @@ void FileSystemDock::_update_file_list(bool p_keep_selection, const Vector<Strin
 				has_tile_color = false;
 			}
 			if (has_tile_color) {
-				tile_color.a = 0.22;
+				tile_color.a = 0.10; // Subtle: the white theme should stay calm.
 				files->set_item_custom_bg_color(item_index, tile_color);
 			}
 		}

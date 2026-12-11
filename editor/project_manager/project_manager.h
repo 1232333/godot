@@ -94,6 +94,11 @@ class ProjectManager : public Control {
 	HBoxContainer *main_view_toggles = nullptr;
 	Button *quick_settings_button = nullptr;
 	VBoxContainer *project_list_sidebar = nullptr;
+	// Bottom action bar shown instead of the sidebar on narrow (phone) screens.
+	HBoxContainer *compact_action_bar = nullptr;
+	Button *compact_open_btn = nullptr;
+	Button *compact_run_btn = nullptr;
+	Button *compact_remove_btn = nullptr;
 
 	int compact_mode_threshold = 0;
 	void _update_compact_mode(bool p_reset_threshold = false);

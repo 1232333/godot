@@ -242,6 +242,16 @@ EditorThemeManager::ThemeConfiguration EditorThemeManager::_create_theme_config(
 
 	// Basic properties.
 
+	// One-time switch of existing installs to the clean white look (a later manual choice is kept).
+	{
+		EditorSettings *es = EditorSettings::get_singleton();
+		if (!bool(es->get_setting("interface/theme/cn_white_default_applied"))) {
+			es->set_manually("interface/theme/color_preset", "Snow (White)");
+			es->set_manually("interface/theme/spacing_preset", DisplayServer::get_singleton()->is_touchscreen_available() ? "Spacious" : "Default");
+			es->set_manually("interface/theme/cn_white_default_applied", true);
+		}
+	}
+
 	config.style = EDITOR_GET("interface/theme/style");
 	config.preset = EDITOR_GET("interface/theme/color_preset");
 	config.spacing_preset = EDITOR_GET("interface/theme/spacing_preset");
@@ -278,6 +288,9 @@ EditorThemeManager::ThemeConfiguration EditorThemeManager::_create_theme_config(
 		} else { // Default
 			config.draw_relationship_lines = config.default_relationship_lines;
 			config.corner_radius = config.default_corner_radius;
+			if (config.preset == "Snow (White)") {
+				config.corner_radius = 10; // Softer, more premium look.
+			}
 		}
 
 		EditorSettings::get_singleton()->set_initial_value("interface/theme/draw_relationship_lines", config.draw_relationship_lines);
@@ -348,6 +361,12 @@ EditorThemeManager::ThemeConfiguration EditorThemeManager::_create_theme_config(
 				preset_accent_color = Color(0.18, 0.50, 1.00);
 				preset_base_color = Color(0.9, 0.9, 0.9);
 				preset_contrast = light_contrast;
+				preset_icon_saturation = 1;
+			} else if (config.preset == "Snow (White)") {
+				// Clean, bright and quiet: near-white surfaces, one deep blue accent, hairline separation.
+				preset_accent_color = Color(0.16, 0.38, 0.92);
+				preset_base_color = Color(0.975, 0.975, 0.98);
+				preset_contrast = -0.035;
 				preset_icon_saturation = 1;
 			} else if (config.preset == "Solarized (Dark)") {
 				preset_accent_color = Color(0.15, 0.55, 0.82);
